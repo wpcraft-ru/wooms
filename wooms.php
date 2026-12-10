@@ -174,29 +174,52 @@ function request($path = '', $data = array(), $type = 'GET')
 		'body' => $data,
 	);
 
-	$request = wp_remote_request($url, $args);
-	if (is_wp_error($request)) {
-		do_action(
-			'wooms_logger_error',
-			$type = 'WooMS-Request',
-			$title = 'Ошибка REST API WP Error',
-			$desc = $request->get_error_message()
-		);
+	$max_retries = 2;
+	$response = false;
 
-		return false;
+	for ($attempt = 0; $attempt <= $max_retries; $attempt++) {
+		$request = wp_remote_request($url, $args);
+		if (is_wp_error($request)) {
+			do_action(
+				'wooms_logger_error',
+				$type = 'WooMS-Request',
+				$title = 'Ошибка REST API WP Error',
+				$desc = $request->get_error_message()
+			);
+
+			return false;
+		}
+
+		if (empty($request['body'])) {
+			do_action(
+				'wooms_logger_error',
+				$type = 'WooMS-Request',
+				$title = 'REST API вернулся без требуемых данных'
+			);
+
+			return false;
+		}
+
+		$response = json_decode($request['body'], true);
+
+		// При rate limit МойСклад (code 1049) повторяем запрос после паузы
+		$is_rate_limited = false;
+		if (! empty($response['errors']) && is_array($response['errors'])) {
+			foreach ($response['errors'] as $error) {
+				if ((int) ($error['code'] ?? 0) === 1049) {
+					$is_rate_limited = true;
+					break;
+				}
+			}
+		}
+
+		if ($is_rate_limited && $attempt < $max_retries) {
+			sleep(2);
+			continue;
+		}
+
+		break;
 	}
-
-	if (empty($request['body'])) {
-		do_action(
-			'wooms_logger_error',
-			$type = 'WooMS-Request',
-			$title = 'REST API вернулся без требуемых данных'
-		);
-
-		return false;
-	}
-
-	$response = json_decode($request['body'], true);
 
 	if (! empty($response["errors"]) and is_array($response["errors"])) {
 		foreach ($response["errors"] as $error) {
