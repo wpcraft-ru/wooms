@@ -137,10 +137,21 @@ function request($path = '', $data = array(), $type = 'GET')
 		return false;
 	}
 
-	if (str_contains($path, 'https://api.moysklad.ru/api/remap/1.2/')) {
+	$base_url = 'https://api.moysklad.ru/api/remap/1.2/';
+
+	// Разрешаем полный URL только для официального хоста api.moysklad.ru по HTTPS
+	if (str_starts_with($path, $base_url)) {
+		$parsed = wp_parse_url($path);
+		if (
+			empty($parsed['scheme']) || $parsed['scheme'] !== 'https' ||
+			empty($parsed['host']) || $parsed['host'] !== 'api.moysklad.ru' ||
+			!empty($parsed['user']) || !empty($parsed['pass'])
+		) {
+			return false;
+		}
 		$url = $path;
 	} else {
-		$url = 'https://api.moysklad.ru/api/remap/1.2/'.$path;
+		$url = $base_url . ltrim($path, '/');
 	}
 
 

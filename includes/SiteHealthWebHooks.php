@@ -58,7 +58,11 @@ class SiteHealthWebHooks
      */
     public static function check_webhooks()
     {
+        check_ajax_referer('health-check-site-status');
 
+        if (!current_user_can('view_site_health_checks')) {
+            wp_send_json_error();
+        }
 
         // создаем веб хук в МойСклад
         $data   = array(

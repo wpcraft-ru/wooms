@@ -72,7 +72,7 @@ class MenuTools {
 
 			} else {
 
-				printf( '<a href="%s">Вернуться...</a>', remove_query_arg( 'a', self::$url ) );
+				printf( '<a href="%s">Вернуться...</a>', esc_url( remove_query_arg( 'a', self::$url ) ) );
 				do_action( 'woomss_tool_actions' );
 				do_action( 'woomss_tool_actions_' . $_GET['a'] );
 
