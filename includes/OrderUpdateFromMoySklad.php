@@ -700,11 +700,11 @@ class OrderUpdateFromMoySklad
 
             printf(
                 '<p><input type="text" name="%s[%s]" value="%s" /> > %s (%s)</p>',
-                $option_key,
-                $status_key,
-                $option_value[$status_key],
-                $status_name,
-                $status_key
+                esc_attr($option_key),
+                esc_attr($status_key),
+                esc_attr($option_value[$status_key]),
+                esc_html($status_name),
+                esc_html($status_key)
             );
         }
     }
@@ -754,6 +754,11 @@ class OrderUpdateFromMoySklad
             }
 
             $url = $data["events"][0]["meta"]["href"];
+
+            // Проверяем, что URL вебхука ведёт строго на официальный API МойСклад
+            if (!is_string($url) || !str_starts_with($url, 'https://api.moysklad.ru/api/remap/1.2/')) {
+                return;
+            }
 
             $data_order = request($url);
             if (empty($data_order['id'])) {

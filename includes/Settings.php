@@ -160,7 +160,7 @@ class Settings
 	 */
 	public static function display_form_pass()
 	{
-		printf('<input type="password" name="woomss_pass" value="%s"/>', get_option('woomss_pass'));
+		printf('<input type="password" name="woomss_pass" value="%s"/>', esc_attr(get_option('woomss_pass')));
 	}
 
 	/**
@@ -168,7 +168,7 @@ class Settings
 	 */
 	public static function display_form_login()
 	{
-		printf('<input type="text" name="woomss_login" value="%s"/>', get_option('woomss_login'));
+		printf('<input type="text" name="woomss_login" value="%s"/>', esc_attr(get_option('woomss_login')));
 
 		printf('<p>%s</p>', 'Вводить нужно только логин и пароль здесь. На стороне МойСклад ничего настраивать не нужно.');
 	}

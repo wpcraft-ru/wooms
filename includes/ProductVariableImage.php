@@ -128,7 +128,7 @@ class ProductVariableImage
     public static function add_image_task($variation, $variant_data, $product_id)
     {
 
-        if (empty($variant_data['images']['meta']['href'])) {
+        if (empty($variant_data['images']['meta']['href']) || empty($variant_data['images']['meta']['size'])) {
             return $variation;
         }
 
